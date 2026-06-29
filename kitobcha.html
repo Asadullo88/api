@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Bolalar Ertak Kitobi – Kichik rasmlar (hover bilan)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600&family=Comic+Neue:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+/* ===== GLOBAL ===== */
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f0f3fa;
+  font-family: "Comic Neue", cursive;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* ===== LAYOUT: SIDEBAR + ASOSIY ===== */
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  align-items: flex-start;
+}
+
+/* CHAP SIDEBAR (sozlamalar) */
+.sidebar {
+  width: 300px;
+  background: #ffffff;
+  box-shadow: 4px 0 12px rgba(0,0,0,0.1);
+  padding: 20px 15px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  max-height: 100vh;
+  overflow-y: auto;
+  border-right: 2px solid #dbe1ed;
+  z-index: 200;
+}
+.sidebar h2 {
+  margin-top: 0;
+  color: #1f3a5f;
+  font-size: 1.7rem;
+  border-bottom: 3px solid #ffb703;
+  padding-bottom: 8px;
+}
+.controls label {
+  display: block;
+  margin-top: 15px;
+  font-weight: 700;
+  color: #1f3a5f;
+  font-size: 1rem;
+}
+.controls input, 
+.controls select, 
+.controls textarea, 
+.controls button {
+  width: 100%;
+  padding: 10px;
+  font-size: 15px;
+  margin-top: 5px;
+  border-radius: 12px;
+  border: 1px solid #bdc7d9;
+  background: white;
+}
+.controls textarea {
+  height: 120px;
+  resize: vertical;
+}
+.controls button {
+  background: #3a86ff;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  margin-top: 20px;
+}
+.controls button:hover {
+  background: #1f5bb5;
+}
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn-group button {
+  margin-top: 0;
+  flex: 1;
+}
+.note {
+  font-size: 13px;
+  color: #6b4f8b;
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* ===== KITOB SAHIFALARI ===== */
+.book-container {
+  flex: 1;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f4f6fb;
+  min-width: 0;
+}
+
+#book {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* A4 PAGE */
+.page {
+  width: 794px;
+  height: 1123px;
+  margin: 30px 0;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  position: relative;
+  overflow: hidden;
+  background: white;
+  border-radius: 12px;
+  page-break-after: always;
+  flex-shrink: 0;
+}
+.page:last-child {
+  page-break-after: auto;
+}
+.page.active {
+  outline: 5px solid #ffb703;
+  outline-offset: 5px;
+}
+
+/* fon rasmi */
+.page > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* MATN BLOKI – suriladigan */
+.text {
+  position: absolute;
+  left: 2cm;
+  font-size: 26px;
+  line-height: 1.6;
+  font-weight: 500;
+  z-index: 10;
+  padding: 22px 28px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.92);
+  word-wrap: break-word;
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.1s;
+  max-width: calc(100% - 3cm);
+}
+.text:active {
+  cursor: grabbing;
+  box-shadow: 0 0 0 3px #ffb703;
+}
+.text.top { top: 120px; bottom: auto; }
+.text.bottom { bottom: 120px; top: auto; }
+
+/* KICHIK RASM (sticker) */
+.sticker {
+  position: absolute;
+  z-index: 15;
+  cursor: grab;
+  user-select: none;
+  max-width: 150px;
+  max-height: 150px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  background: transparent;
+  transition: box-shadow 0.1s;
+}
+.sticker:active {
+  cursor: grabbing;
+  box-shadow: 0 0 0 3px #ffb703;
+}
+.sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* qizil tugma - faqat hoverda ko'rinadi */
+.sticker .delete-sticker {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  background: #ff0055;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 20;
+  display: none; /* yashirin */
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+.sticker:hover .delete-sticker {
+  display: flex; /* hoverda ko'rinadi */
+}
+.sticker .delete-sticker:hover {
+  background: #d00040;
+}
+
+/* shrift uslublari */
+.style1 { font-family: "Comic Neue", cursive; }
+.style2 { font-family: "Baloo 2", cursive; }
+.style3 { font-family: "Patrick Hand", cursive; }
+
+/* ranglar */
+.color1 { color: #1f3a5f; }
+.color2 { color: #7a2e8a; }
+.color3 { color: #0f6a4b; }
+
+/* ism highlight */
+.name1 { color: #e63946; font-weight: 700; }
+.name2 { color: #ff8800; font-weight: 700; }
+.name3 { color: #3a86ff; font-weight: 700; }
+.name4 { color: #2a9d8f; font-weight: 700; }
+
+/* sahifa asboblari paneli */
+.page-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 200px;
+}
+.page-tools button {
+  background: #ff0055;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  white-space: nowrap;
+}
+.page-tools button.edit-btn {
+  background: #2a9d8f;
+}
+.page-tools button.sticker-btn {
+  background: #9c4dca;
+}
+
+/* ===== TAHRIRLASH MODAL ===== */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 30px;
+  width: 600px;
+  max-width: 90%;
+  box-shadow: 0 15px 40px black;
+}
+.modal-content textarea {
+  width: 100%;
+  height: 250px;
+  padding: 15px;
+  font-size: 18px;
+  border-radius: 20px;
+  border: 1px solid silver;
+  margin: 20px 0;
+  resize: vertical;
+}
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.modal-buttons button {
+  padding: 10px 25px;
+  border: none;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.save-btn { background: #2a9d8f; color: white; }
+.cancel-btn { background: #e63946; color: white; }
+
+/* ===== BOSMA (PDF) ===== */
+@media print {
+  .sidebar, .page-tools, .modal, h2, .note { display: none; }
+  .main-layout { display: block; }
+  .book-container { padding: 0; background: white; }
+  .page {
+    margin: 0;
+    box-shadow: none;
+    border-radius: 0;
+    page-break-after: always;
+    outline: none;
+  }
+  .text { background: white; }
+  .sticker {
+    box-shadow: none;
+  }
+  /* qizil tugma printda umuman ko'rinmaydi */
+  .sticker .delete-sticker {
+    display: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+
+<div class="main-layout">
+  <!-- Chap panel (lipkay) -->
+  <aside class="sidebar">
+    <h2>📘 Ertak sozlamalari</h2>
+    <div class="controls">
+      <label>🖼 Fon rasmi (asosiy)</label>
+      <input type="file" id="imageInput" accept="image/*">
+
+      <label>📝 Matn</label>
+      <textarea id="story" placeholder="Ertak matnini yozing..."></textarea>
+
+      <label>📍 Boshlang‘ich joylashuv</label>
+      <select id="textPosition">
+        <option value="auto">Avtomatik</option>
+        <option value="top">Tepada</option>
+        <option value="bottom">Pastda</option>
+      </select>
+
+      <label>🎨 Matn rangi</label>
+      <select id="colorSelect">
+        <option value="color1">Ko'k</option>
+        <option value="color2">Siyohrang</option>
+        <option value="color3">Yashil</option>
+      </select>
+
+      <label>🔤 Shrift oilasi</label>
+      <select id="fontFamilySelect">
+        <option value="Comic Neue, cursive">Comic Neue</option>
+        <option value="Baloo 2, cursive">Baloo 2</option>
+        <option value="Patrick Hand, cursive">Patrick Hand</option>
+      </select>
+
+      <label>🔠 Shrift kattaligi (px)</label>
+      <input type="number" id="fontSizeInput" min="16" max="48" value="26" step="1">
+
+      <div class="btn-group">
+        <button onclick="generatePage()">➕ Sahifa qo‘shish</button>
+        <button onclick="savePDF()">🖨 PDF saqlash</button>
+      </div>
+      <p class="note">💡 Matn va kichik rasmlarni sichqoncha bilan suring. Kichik rasm ustidagi qizil tugma faqat sichqoncha tekkanda ko‘rinadi.</p>
+    </div>
+  </aside>
+
+  <!-- O‘rta qism – kitob sahifalari -->
+  <main class="book-container">
+    <div id="book"></div>
+  </main>
+</div>
+
+<!-- Tahrirlash modal oynasi -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <h3>Matnni tahrirlash</h3>
+    <textarea id="editTextarea" placeholder="Matnni o‘zgartiring..."></textarea>
+    <div class="modal-buttons">
+      <button class="save-btn" onclick="saveEditedText()">💾 Saqlash</button>
+      <button class="cancel-btn" onclick="closeEditModal()">Bekor qilish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Global o‘zgaruvchilar
+let currentPage = null;
+let pageBeingEdited = null;
+let dragActive = false;
+let dragElement = null;
+let startX, startY, startLeft, startTop;
+
+// Yordamchi funksiyalar
+function randomStyle() {
+  let styles = ["style1","style2","style3"];
+  return styles[Math.floor(Math.random() * styles.length)];
+}
+function randomPosition() {
+  return Math.random() > 0.5 ? "top" : "bottom";
+}
+function randomNameColor() {
+  let colors = ["name1","name2","name3","name4"];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+function highlightNames(text) {
+  return text.replace(/\b[A-Z][a-zA-Z']*/g, function(word) {
+    return '<span class="' + randomNameColor() + '">' + word + '</span>';
+  });
+}
+
+// ===== UNIVERSAL DRAG (matn va stikerlar uchun) =====
+function makeDraggable(elem) {
+  elem.addEventListener('mousedown', startDrag);
+  elem.addEventListener('touchstart', startDrag, { passive: false });
+}
+
+function startDrag(e) {
+  e.preventDefault();
+  let target = e.target.closest('.text, .sticker');
+  if (!target) return;
+  // tugmalar bosilganda drag boshlamasin
+  if (e.target.closest('button')) return;
+
+  dragElement = target;
+  dragActive = true;
+
+  // Agar .text bo‘lsa va unda top/bottom klasslari bo‘lsa, ularni olib tashlab, aniq left/top ga o‘tkazamiz
+     if (dragElement.classList.contains('top') || dragElement.classList.contains('bottom')) {
+      dragElement.classList.remove('top', 'bottom');
+      let rect = dragElement.getBoundingClientRect();
+      let pageRect = dragElement.closest('.page').getBoundingClientRect();
+      let left = rect.left - pageRect.left;
+      let top = rect.top - pageRect.top;
+      dragElement.style.left = left + 'px';
+      dragElement.style.top = top + 'px';
+      dragElement.style.right = 'auto';
+      dragElement.style.bottom = 'auto';
+    }
+  
+
+  // boshlang‘ich koordinatalar
+  if (e.type === 'mousedown') {
+    startX = e.clientX;
+    startY = e.clientY;
+  } else {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }
+
+  startLeft = parseFloat(dragElement.style.left) || 0;
+  startTop = parseFloat(dragElement.style.top) || 0;
+
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('touchmove', onDrag, { passive: false });
+  document.addEventListener('touchend', stopDrag);
+}
+
+function onDrag(e) {
+  if (!dragActive || !dragElement) return;
+  e.preventDefault();
+
+  let clientX, clientY;
+  if (e.type === 'mousemove') {
+    clientX = e.clientX;
+    clientY = e.clientY;
+  } else {
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+  }
+
+  let dx = clientX - startX;
+  let dy = clientY - startY;
+
+  let newLeft = startLeft + dx;
+  let newTop = startTop + dy;
+
+  // sahifa chegaralarini hisobga olish
+  let page = dragElement.closest('.page');
+  if (page) {
+    let pageRect = page.getBoundingClientRect();
+    let elemRect = dragElement.getBoundingClientRect();
+    let maxLeft = pageRect.width - elemRect.width - 10;
+    let maxTop = pageRect.height - elemRect.height - 10;
+    newLeft = Math.min(Math.max(newLeft, 10), maxLeft);
+    newTop = Math.min(Math.max(newTop, 10), maxTop);
+  }
+
+  dragElement.style.left = newLeft + 'px';
+  dragElement.style.top = newTop + 'px';
+}
+
+function stopDrag(e) {
+  dragActive = false;
+  dragElement = null;
+  document.removeEventListener('mousemove', onDrag);
+  document.removeEventListener('mouseup', stopDrag);
+  document.removeEventListener('touchmove', onDrag);
+  document.removeEventListener('touchend', stopDrag);
+}
+
+// ===== KICHIK RASM QO'SHISH =====
+function addStickerToPage(page) {
+  // yashirin file input yaratamiz
+  let input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.style.display = 'none';
+  document.body.appendChild(input);
+
+  input.onchange = function(e) {
+    let file = input.files[0];
+    if (!file) return;
+
+    let reader = new FileReader();
+    reader.onload = function(ev) {
+      let stickerDiv = document.createElement('div');
+      stickerDiv.className = 'sticker';
+      stickerDiv.style.left = '100px';  // boshlang‘ich joy
+      stickerDiv.style.top = '100px';
+      stickerDiv.style.width = '120px'; // taxminiy o‘lcham
+      stickerDiv.style.height = '120px';
+
+      let img = document.createElement('img');
+      img.src = ev.target.result;
+      stickerDiv.appendChild(img);
+
+      // o‘chirish tugmasi
+      let delBtn = document.createElement('span');
+      delBtn.className = 'delete-sticker';
+      delBtn.innerHTML = '✕';
+      delBtn.onclick = function(ev) {
+        ev.stopPropagation();
+        stickerDiv.remove();
+      };
+      stickerDiv.appendChild(delBtn);
+
+      page.appendChild(stickerDiv);
+      makeDraggable(stickerDiv); // drag qilish imkoniyati
+
+      // rasm o‘lchamini moslash uchun (ixtiyoriy)
+      img.onload = function() {
+        // asl nisbatni saqlab, kenglikni 120px qilamiz
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        let maxSize = 150;
+        if (w > h) {
+          stickerDiv.style.width = maxSize + 'px';
+          stickerDiv.style.height = 'auto';
+        } else {
+          stickerDiv.style.height = maxSize + 'px';
+          stickerDiv.style.width = 'auto';
+        }
+      };
+
+      // inputni tozalash
+      document.body.removeChild(input);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  input.click(); // fayl tanlash oynasini ochish
+}
+
+// ===== SAHIFA YARATISH =====
+function generatePage() {
+  let story = document.getElementById("story").value.trim();
+  
+  let imgFile = document.getElementById("imageInput").files[0];
+  if (!imgFile) { alert("Fon rasmini yuklang!"); return; }
+
+  let posSelect = document.getElementById("textPosition").value;
+  let colorClass = document.getElementById("colorSelect").value;
+  let fontFamily = document.getElementById("fontFamilySelect").value;
+  let fontSize = document.getElementById("fontSizeInput").value;
+
+  let highlightedStory = highlightNames(story);
+  let styleClass = randomStyle();
+  let position = (posSelect === "auto") ? randomPosition() : posSelect;
+
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    let page = document.createElement("div");
+    page.className = "page";
+
+    // fon rasmi
+    let img = document.createElement("img");
+    img.src = e.target.result;
+    page.appendChild(img);
+
+    
+  
+    // asboblar paneli (tahrirlash, o‘chirish, kichik rasm qo‘shish)
+    let tools = document.createElement("div");
+    tools.className = "page-tools";
+    tools.innerHTML = `
+      <button class="edit-btn" onclick="openEditModal(this)">✎ Matn</button>
+      <button class="sticker-btn" onclick="addStickerToPage(this.closest('.page'))">🖼 Kichik rasm</button>
+      <button class="delete-btn" onclick="this.closest('.page').remove()">✕ Sahifa</button>
+    `;
+    page.appendChild(tools);
+
+    // sahifani bosish orqali faollashtirish
+    page.addEventListener('click', function(ev) {
+      if (ev.target.closest('.page-tools') || ev.target.closest('.delete-sticker')) return;
+      setActivePage(page);
+    });
+
+    document.getElementById("book").appendChild(page);
+    setActivePage(page);
+
+    // tozalash
+    document.getElementById("story").value = "";
+    document.getElementById("imageInput").value = "";
+  };
+  reader.readAsDataURL(imgFile);
+}
+
+// ===== SAHIFANI FAOLLASHTIRISH =====
+function setActivePage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  page.classList.add('active');
+  currentPage = page;
+}
+
+// ===== SHRIFTNI O'ZGARTIRISH (faol sahifaga) =====
+function applyFontToActivePage() {
+  if (!currentPage) { alert("Avval sahifani bosing (faollashtiring)"); return; }
+  let textDiv = currentPage.querySelector('.text');
+  if (!textDiv) return;
+  textDiv.style.fontFamily = document.getElementById("fontFamilySelect").value;
+  textDiv.style.fontSize = document.getElementById("fontSizeInput").value + "px";
+}
+
+// ===== TAHRIRLASH MODAL =====
+function openEditModal(btn) {
+  let page = btn.closest('.page');
+  if (!page) return;
+  pageBeingEdited = page;
+  let textDiv = page.querySelector('.text');
+  document.getElementById("editTextarea").value = textDiv.innerText;
+  document.getElementById("editModal").style.display = "flex";
+}
+function closeEditModal() {
+  document.getElementById("editModal").style.display = "none";
+  pageBeingEdited = null;
+}
+function saveEditedText() {
+  if (!pageBeingEdited) return;
+  let newText = document.getElementById("editTextarea").value.trim();
+  
+  let highlighted = highlightNames(newText);
+  let textDiv = pageBeingEdited.querySelector('.text');
+  textDiv.innerHTML = highlighted;
+  closeEditModal();
+}
+
+// ===== PDF SAQLASH =====
+function savePDF() {
+  window.print();
+}
+
+// ===== SHRIFT O'ZGARGANDA QO'LLASH =====
+document.getElementById("fontFamilySelect").addEventListener("change", applyFontToActivePage);
+document.getElementById("fontSizeInput").addEventListener("input", applyFontToActivePage);
+
+// Modalni yopish (fon bosilsa)
+window.onclick = function(e) {
+  let modal = document.getElementById("editModal");
+  if (e.target === modal) closeEditModal();
+};
+</script>
+</body>
+</html>
